@@ -45,6 +45,6 @@ Os gráficos são salvos em `figuras/`, e a Questão 4 gera o arquivo `dados_q4_
 
 | Integrante | Matrícula | Contribuição |
 |---|---|---|
-| Álvaro Mendonça Vasconcelos Nunes Campelo | 588071 | [descrever] |
-| [Nome] | 585644 | [descrever] |
-| [Nome] | 578061 | [descrever] |
+| Álvaro Mendonça Vasconcelos Nunes Campelo | 588071 |
+| Ian da Silva Torquato | 585644 |
+| José Gustavo Cavalcante Barata | 578061 |
