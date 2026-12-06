@@ -33,7 +33,7 @@ Zx <- (X - m) / c_dp
 Z  <- box_muller(n_par)                        
 T  <- mu_T + sigma_T * (rho * Zx + sqrt(1 - rho^2) * Z)  
 
-dados <- data.frame(X = X, T = round(T, 2))
+dados <- data.frame(X = X, T = T)
 
 # Reta de regressão teórica pelo modeloE[T | X] = b0 + b1 * X
 b1_teo <- sigma_T * rho / c_dp
