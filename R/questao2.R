@@ -26,6 +26,22 @@ cat(sprintf("lambda   = %.6f\n", lambda))
 limite_lecam <- N * p_alerta^2
 cat(sprintf("Limite de Le Cam (N*p^2) = %.3e\n", limite_lecam))
 
+# Comparação das PMFs Binomial (exata) e Poisson para y = 0, 1, ..., 40
+y_comp   <- 0:40
+pmf_bin1 <- dbinom(y_comp, size = N, prob = p_alerta)
+pmf_poi1 <- dpois(y_comp, lambda = lambda)
+dif1     <- abs(pmf_bin1 - pmf_poi1)
+
+# Tabela 1 do relatório: y = 0 a 8
+tab1 <- data.frame(y        = 0:8,
+                   binomial = round(pmf_bin1[1:9], 6),
+                   poisson  = round(pmf_poi1[1:9], 6))
+cat("\nTabela 1 - PMF exata (Binomial) vs. aproximação (Poisson):\n")
+print(tab1, row.names = FALSE)
+
+cat(sprintf("\nMaior diferença absoluta entre as PMFs (y = 0 a 40): %.3e (em y = %d)\n",
+            max(dif1), y_comp[which.max(dif1)]))
+
 
 # Item 2 - E[Y] e Var(Y): distribuição exata (Binomial) vs. Poisson
 
@@ -46,6 +62,23 @@ Var_bin_num<- sum(y_num^2 * pmf_bin) - E_bin_num^2
 E_poi_num  <- sum(y_num * pmf_poi)
 Var_poi_num<- sum(y_num^2 * pmf_poi) - E_poi_num^2
 
+# Tabela 2 do relatório: fórmulas fechadas vs. cálculo numérico pelas PMFs
+tab2 <- data.frame(
+  Medida            = c("E[Y]", "Var(Y)", "DP(Y)"),
+  Binomial_formula  = c(E_bin,     Var_bin,     sqrt(Var_bin)),
+  Binomial_pela_PMF = c(E_bin_num, Var_bin_num, sqrt(Var_bin_num)),
+  Poisson_formula   = c(E_poi,     Var_poi,     sqrt(Var_poi)),
+  Poisson_pela_PMF  = c(E_poi_num, Var_poi_num, sqrt(Var_poi_num))
+)
+cat("Tabela 2 - Valor esperado, variância e desvio padrão de Y:\n")
+print(format(tab2, digits = 10), row.names = FALSE)
+
+cat(sprintf("\nDiferença em E[Y]   (Poisson - Binomial): %.3e\n", E_poi - E_bin))
+cat(sprintf("Diferença em Var(Y) (Poisson - Binomial): %.3e\n", Var_poi - Var_bin))
+cat(sprintf("Diferença em DP(Y)  (Poisson - Binomial): %.3e\n", sqrt(Var_poi) - sqrt(Var_bin)))
+cat(sprintf("Diferença relativa em Var(Y):             %.3e (= p_alerta)\n",
+            (Var_poi - Var_bin) / Var_poi))
+
 
 # Item 3 - Simulação de 10.000 dias
 
@@ -64,6 +97,24 @@ cat(sprintf("Mínimo = %d, Máximo = %d\n", min(y_sim), max(y_sim)))
 y_vals   <- 0:max(y_sim)
 freq_obs <- as.numeric(table(factor(y_sim, levels = y_vals))) / n_dias
 pmf_poi3 <- dpois(y_vals, lambda)
+
+# Tabela 3 do relatório: y = 0, ..., 9 e a categoria agrupada "y >= 10"
+# (as mesmas categorias usadas no teste qui-quadrado abaixo)
+freq_cat <- c(sapply(0:9, function(k) mean(y_sim == k)), mean(y_sim >= 10))
+pmf_cat  <- c(dpois(0:9, lambda), ppois(9, lambda, lower.tail = FALSE))
+tab3 <- data.frame(y             = c(as.character(0:9), ">= 10"),
+                   freq_relativa = round(freq_cat, 4),
+                   pmf_poisson   = round(pmf_cat, 4),
+                   diferenca     = round(freq_cat - pmf_cat, 4))
+cat("\nTabela 3 - Frequência relativa simulada vs. PMF de Poisson:\n")
+print(tab3, row.names = FALSE)
+
+# Detalhamento da cauda (valores que compõem a categoria ">= 10")
+cauda <- y_vals >= 10
+cat("\nDetalhe da cauda (y >= 10):\n")
+print(data.frame(y             = y_vals[cauda],
+                 freq_relativa = round(freq_obs[cauda], 4),
+                 pmf_poisson   = round(pmf_poi3[cauda], 4)), row.names = FALSE)
 
 
 dist_tv <- 0.5 * (sum(abs(freq_obs - pmf_poi3)) + ppois(max(y_sim), lambda, lower.tail = FALSE))
