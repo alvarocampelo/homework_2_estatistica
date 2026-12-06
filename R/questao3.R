@@ -80,6 +80,10 @@ x_seq <- seq(mu - 4 * sigma, mu + 4 * sigma, length.out = 500)
 y_pdf <- dnorm(x_seq, mu, sigma)
 t_crit_lbl <- sub("\\.", ",", sprintf("%.2f", t_crit))
 
+# Abre o arquivo PNG (ajuste o caminho/nome conforme o padrão das outras questões)
+dir.create("figuras", showWarnings = FALSE, recursive = TRUE)
+png("figuras/q3_histogramas.png", width = 1800, height = 900, res = 200)
+
 par(mfrow = c(1, 2), mar = c(4.2, 4.2, 2.2, 1.0), oma = c(3.0, 0, 2.2, 0))
 
 hist(t_bm, breaks = 30, freq = FALSE, xlim = c(48, 76), ylim = c(0, 0.135),
@@ -106,7 +110,7 @@ legend("bottom",
        col = c("#8B0000", "#2F4F4F"), lty = c(1, 2), lwd = c(2, 1.5),
        horiz = TRUE, bty = "n", cex = 0.9, inset = c(0, 0.02))
 
-par(mfrow = c(1, 1), oma = c(0, 0, 0, 0), mar = c(5.1, 4.1, 4.1, 2.1))
+dev.off()
 
 # Verificações citadas no relatório
 cat("\nP(55<T<69): BM =", round(mean(t_bm > 55 & t_bm < 69), 4),
